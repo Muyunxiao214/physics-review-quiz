@@ -16,6 +16,9 @@
     { key: 'ch8', idx: '第八章', label: '第八章 振动与波动', short: '第八章 波动', hint: '简谐振动、机械波、光的干涉与衍射', match: function (id) { return id.indexOf('C8-') === 0; } }
   ];
 
+  var PAPER_IDS = {};
+  ['R07','R08','R09','R10','R16','R17','R19','R20','R22','C1-06','C1-07','C1-08','C2-11','C2-12','C2-13','C3-10','C3-11','C8-07','C8-09','C8-10'].forEach(function (id) { PAPER_IDS[id] = 1; });
+
   var root = document.getElementById('app');
   var questions = Array.isArray(window.QUESTIONS) ? window.QUESTIONS : [];
   var byId = {};
@@ -403,6 +406,14 @@
     return h + '</div>';
   }
 
+  function paperBlockHTML(q) {
+    if (!PAPER_IDS[q.id]) return '';
+    return '<div class="paper-sol">' +
+      '<div class="ps-head"><span class="ps-tag">纸质解析</span><span class="ps-note">试卷式手写解答 · 点击图片放大</span></div>' +
+      '<img class="ps-img" loading="lazy" src="assets/paper/' + esc(q.id) + '.jpg" alt="' + esc(q.id) + ' 纸质解析">' +
+    '</div>';
+  }
+
   function cardHTML(q, index) {
     var study = uiMode === 'study';
     var rec = work.answers[q.id] || null;
@@ -413,6 +424,7 @@
     if (study) {
       body += isObj ? '<div class="' + (q.type === 'judge' ? 'judge-opts' : 'opts') + '">' + optionsHTML(q, null, true) + '</div>' : '';
       body += studyAnswerHTML(q);
+      body += paperBlockHTML(q);
     } else if (isObj) {
       body += '<div class="' + (q.type === 'judge' ? 'judge-opts' : 'opts') + '">' + optionsHTML(q, rec, false) + '</div>';
       if (rec) {
@@ -449,6 +461,7 @@
         '</div>';
         if (rec.self != null) body += answeredFeedbackHTML(q, rec);
       }
+      if (rec) body += paperBlockHTML(q);
     }
 
     return '' +
@@ -480,6 +493,8 @@
   /* ---------------- interactions ---------------- */
 
   function onMainClick(e) {
+    var psImg = e.target.closest('.ps-img');
+    if (psImg) { openLightbox(psImg.getAttribute('src')); return; }
     var modBtn = e.target.closest('[data-module]');
     if (modBtn) { setModule(modBtn.getAttribute('data-module')); return; }
 
@@ -554,9 +569,34 @@
     saveJSON(WORK_KEY, work);
   }
 
+  /* ---------------- lightbox ---------------- */
+
+  function openLightbox(src) {
+    var lb = document.getElementById('lightbox');
+    if (!lb) return;
+    lb.querySelector('img').src = src;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    var lb = document.getElementById('lightbox');
+    if (!lb) return;
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
   /* ---------------- boot ---------------- */
 
   buildShell();
+  var lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.id = 'lightbox';
+  lb.innerHTML = '<button type="button" class="lb-close" aria-label="关闭">×</button><img alt="纸质解析大图">';
+  lb.addEventListener('click', closeLightbox);
+  document.body.appendChild(lb);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+
   renderSidebar();
   renderMain();
 })();
