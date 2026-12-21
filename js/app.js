@@ -411,7 +411,7 @@
     if (!PAPER_IDS[q.id]) return '';
     return '<div class="paper-sol">' +
       '<div class="ps-head"><span class="ps-tag">纸质解析</span><span class="ps-note">试卷式手写解答 · 点击图片放大</span></div>' +
-      '<img class="ps-img" loading="lazy" src="assets/paper/' + esc(q.id) + '.jpg?v=3" alt="' + esc(q.id) + ' 纸质解析">' +
+      '<img class="ps-img" loading="lazy" src="assets/paper/' + esc(q.id) + '.jpg?v=5" alt="' + esc(q.id) + ' 纸质解析">' +
     '</div>';
   }
 
