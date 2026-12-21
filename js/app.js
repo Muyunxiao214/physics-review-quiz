@@ -455,7 +455,7 @@
       } else {
         body += '<div class="ref-box">' +
           '<div class="ref-head"><span>参考答案</span><span class="light">' + (rec.self == null ? '对照后请如实自评，计入正确率' : '已自评') + '</span>' +
-            '<button class="fold-btn" type="button" data-act="collapse" aria-label="收起参考答案">收起 ▲</button></div>' +
+            '<button class="fold-btn" type="button" data-act="collapse" aria-label="收起参考答案">收起参考答案 ▲</button></div>' +
           (rec.text ? '<div class="my-ans"><b>你的作答</b>　' + esc(rec.text).replace(/\n/g, '<br>') + '</div>' : '') +
           refListHTML(q) +
           (rec.self == null ?
@@ -467,6 +467,7 @@
         '</div>';
         if (rec.self != null) body += answeredFeedbackHTML(q, rec);
         body += paperBlockHTML(q);
+        body += '<div class="fold-row"><button class="fold-btn" type="button" data-act="collapse" aria-label="收起参考答案">收起参考答案 ▲</button></div>';
       }
     }
 
