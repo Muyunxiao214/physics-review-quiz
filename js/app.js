@@ -29,6 +29,7 @@
   if (!work || typeof work !== 'object') work = {};
   if (!work.answers || typeof work.answers !== 'object') work.answers = {};
   if (!work.drafts || typeof work.drafts !== 'object') work.drafts = {};
+  if (!work.collapsed || typeof work.collapsed !== 'object') work.collapsed = {};
 
   var uiMode = loadJSON(MODE_KEY, 'test');
   if (uiMode !== 'study') uiMode = 'test';
@@ -286,7 +287,7 @@
     if (resetBtn) resetBtn.addEventListener('click', function () {
       if (!window.confirm('确定清空所有自测作答记录与错题本吗？此操作不可恢复。')) return;
       history = {};
-      work = { answers: {}, drafts: {} };
+      work = { answers: {}, drafts: {}, collapsed: {} };
       sel = {};
       try {
         window.localStorage.removeItem(HISTORY_KEY);
@@ -436,20 +437,25 @@
         '</div>';
       }
     } else {
-      if (!rec) {
-        var draft = work.drafts[q.id] || '';
+      var folded = !!(rec && work.collapsed[q.id]);
+      if (!rec || folded) {
+        var draft = rec ? (rec.text || '') : (work.drafts[q.id] || '');
         var multiBlank = q.blanks && q.blanks.length > 1;
         body += '<div class="fill-box">' +
-          '<label>' + (multiBlank ? '按空写出你的答案（可只写关键结果，点「查看参考答案」后对照自评）' : '写出你的答案或解题要点（点「查看参考答案」后对照自评）') + '</label>' +
+          (folded ? '<div class="fold-note">参考答案已收起' + (rec.self == null ? '（尚未自评，重新展开后可继续自评）' : '（自评结果已保留）') + '</div>' : '') +
+          '<label>' + (folded
+            ? '可修改作答后重新查看参考答案'
+            : (multiBlank ? '按空写出你的答案（可只写关键结果，点「查看参考答案」后对照自评）' : '写出你的答案或解题要点（点「查看参考答案」后对照自评）')) + '</label>' +
           '<textarea data-draft="1" placeholder="在此输入……">' + esc(draft) + '</textarea>' +
           '<div class="fill-actions">' +
-            '<button class="btn primary" type="button" data-act="reveal">查看参考答案</button>' +
-            '<span class="hint">先自己作答再看答案，效果更好</span>' +
+            '<button class="btn primary" type="button" data-act="reveal">' + (folded ? '重新查看参考答案' : '查看参考答案') + '</button>' +
+            '<span class="hint">' + (folded ? '收起不会清空你的作答与自评记录' : '先自己作答再看答案，效果更好') + '</span>' +
           '</div>' +
         '</div>';
       } else {
         body += '<div class="ref-box">' +
-          '<div class="ref-head"><span>参考答案</span><span class="light">' + (rec.self == null ? '对照后请如实自评，计入正确率' : '已自评') + '</span></div>' +
+          '<div class="ref-head"><span>参考答案</span><span class="light">' + (rec.self == null ? '对照后请如实自评，计入正确率' : '已自评') + '</span>' +
+            '<button class="fold-btn" type="button" data-act="collapse" aria-label="收起参考答案">收起 ▲</button></div>' +
           (rec.text ? '<div class="my-ans"><b>你的作答</b>　' + esc(rec.text).replace(/\n/g, '<br>') + '</div>' : '') +
           refListHTML(q) +
           (rec.self == null ?
@@ -460,8 +466,8 @@
             '</div>' : '') +
         '</div>';
         if (rec.self != null) body += answeredFeedbackHTML(q, rec);
+        body += paperBlockHTML(q);
       }
-      if (rec) body += paperBlockHTML(q);
     }
 
     return '' +
@@ -540,11 +546,25 @@
       refreshCard(qid);
       renderSidebar();
     } else if (act === 'reveal') {
-      if (uiMode !== 'test' || rec) return;
+      if (uiMode !== 'test') return;
       var ta = card.querySelector('textarea[data-draft]');
+      if (rec) {
+        // 重新展开：保留自评结果，仅同步作答文本
+        rec.text = ta ? ta.value.trim() : (rec.text || '');
+        delete work.collapsed[qid];
+        saveWork();
+        refreshCard(qid);
+        return;
+      }
       var text = ta ? ta.value.trim() : (work.drafts[qid] || '').trim();
       work.answers[qid] = { text: text, revealed: true, self: null, correct: null };
       delete work.drafts[qid];
+      delete work.collapsed[qid];
+      saveWork();
+      refreshCard(qid);
+    } else if (act === 'collapse') {
+      if (uiMode !== 'test' || !rec) return;
+      work.collapsed[qid] = true;
       saveWork();
       refreshCard(qid);
     } else if (act === 'self') {
@@ -565,7 +585,8 @@
     var card = t.closest('.q-card');
     if (!card) return;
     var qid = card.getAttribute('data-qid');
-    work.drafts[qid] = t.value;
+    if (work.answers[qid]) work.answers[qid].text = t.value;
+    else work.drafts[qid] = t.value;
     saveJSON(WORK_KEY, work);
   }
 
