@@ -2,7 +2,11 @@
 
 把《大学物理》期末复习课件、雨课堂截图和第八章作业整理成的纯前端答题系统。无需后端、无需安装依赖，双击 `index.html` 即可本地使用，也可直接部署到 GitHub Pages。
 
-**在线使用**：https://muyunxiao214.github.io/physics-review-quiz/
+**在线使用**
+
+- WorkBuddy（推荐，国内直连）：https://physics-review-quiz-91531.app.workbuddy.host/?sharecode=IBWNUPWDQH
+- GitHub Pages 镜像：https://muyunxiao214.github.io/physics-review-quiz/
+- 源码仓库：https://github.com/Muyunxiao214/physics-review-quiz
 
 ## 功能
 
