@@ -9,11 +9,11 @@
   var TYPE_LABEL = { single: '单选题', multi: '多选题', judge: '判断题', fill: '填空题', short: '简答 / 计算' };
 
   var BANKS = [
-    { key: 'review', idx: '复习', label: '期末复习题', hint: '复习课件 22 题 · 选择、填空、计算与简答', match: function (id) { return id.charAt(0) === 'R'; } },
-    { key: 'ch1', idx: '第一章', label: '第一章 力学', hint: '质点运动学、功与能、动量守恒', match: function (id) { return id.indexOf('C1-') === 0; } },
-    { key: 'ch2', idx: '第二章', label: '第二章 气体动理论与热力学', hint: '理想气体、热力学第一定律与循环', match: function (id) { return id.indexOf('C2-') === 0; } },
-    { key: 'ch3', idx: '第三章', label: '第三章 电磁学', hint: '静电场、电势、磁场与电磁感应', match: function (id) { return id.indexOf('C3-') === 0; } },
-    { key: 'ch8', idx: '第八章', label: '第八章 振动与波动', hint: '简谐振动、机械波、光的干涉与衍射', match: function (id) { return id.indexOf('C8-') === 0; } }
+    { key: 'review', idx: '复习', label: '期末复习题', short: '复习题', hint: '复习课件 22 题 · 选择、填空、计算与简答', match: function (id) { return id.charAt(0) === 'R'; } },
+    { key: 'ch1', idx: '第一章', label: '第一章 力学', short: '第一章 力学', hint: '质点运动学、功与能、动量守恒', match: function (id) { return id.indexOf('C1-') === 0; } },
+    { key: 'ch2', idx: '第二章', label: '第二章 气体动理论与热力学', short: '第二章 热学', hint: '理想气体、热力学第一定律与循环', match: function (id) { return id.indexOf('C2-') === 0; } },
+    { key: 'ch3', idx: '第三章', label: '第三章 电磁学', short: '第三章 电磁学', hint: '静电场、电势、磁场与电磁感应', match: function (id) { return id.indexOf('C3-') === 0; } },
+    { key: 'ch8', idx: '第八章', label: '第八章 振动与波动', short: '第八章 波动', hint: '简谐振动、机械波、光的干涉与衍射', match: function (id) { return id.indexOf('C8-') === 0; } }
   ];
 
   var root = document.getElementById('app');
@@ -216,9 +216,9 @@
     if (!side) return;
     var st = totalStats();
 
-    function navItem(key, name, countText, extraCls) {
-      return '<button type="button" class="nav-item' + (activeModule === key ? ' active' : '') + (extraCls ? ' ' + extraCls : '') + '" data-module="' + key + '">' +
-        '<span class="ni-name">' + esc(name) + '</span>' +
+    function navItem(key, name, shortName, countText, extraCls) {
+      return '<button type="button" class="nav-item' + (activeModule === key ? ' active' : '') + (extraCls ? ' ' + extraCls : '') + '" data-module="' + key + '" title="' + esc(name) + '">' +
+        '<span class="ni-name"><span class="ni-long">' + esc(name) + '</span><span class="ni-short">' + esc(shortName) + '</span></span>' +
         '<span class="ni-count">' + esc(countText) + '</span>' +
       '</button>';
     }
@@ -227,7 +227,7 @@
       var qs = bankQuestions(b);
       var done = 0;
       qs.forEach(function (q) { if (history[q.id]) done++; });
-      return navItem(b.key, b.label, done + '/' + qs.length);
+      return navItem(b.key, b.label, b.short || b.label, done + '/' + qs.length);
     }).join('');
 
     var allDone = 0;
@@ -258,8 +258,8 @@
           '<div class="nav-title">分章题库</div>' +
           bankNav +
           '<div class="nav-title">综合</div>' +
-          navItem('all', '全部题目', allDone + '/' + questions.length) +
-          navItem('wrong', '错题本', String(wrongCount), wrongCount ? 'danger' : '') +
+          navItem('all', '全部题目', '全部题目', allDone + '/' + questions.length) +
+          navItem('wrong', '错题本', '错题本', String(wrongCount), wrongCount ? 'danger' : '') +
         '</nav>' +
 
         '<div class="side-stats">' +
